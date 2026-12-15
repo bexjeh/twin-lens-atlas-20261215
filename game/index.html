@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twin-Lens Atlas — 4 Scenes · 48 Differences · Spot the Difference</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Georgia,'Times New Roman',serif;background:#141b2e;color:#f4ecd8;min-height:100vh;
+    background-image:radial-gradient(1100px 520px at 50% -120px,#2c3d68 0%,#141b2e 62%)}
+  .wrap{max-width:1580px;margin:0 auto;padding:10px 14px 12px}
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:6px 2px 10px}
+  h1{font-size:30px;letter-spacing:.4px;color:#ffd977;text-shadow:0 2px 0 #7a4d12}
+  h1 small{display:block;font-size:13.5px;color:#bcd0f2;letter-spacing:2.2px;text-transform:uppercase;text-shadow:none}
+  .tabs{display:flex;gap:6px;margin-left:auto}
+  .tab{cursor:pointer;border:2px solid #46598a;background:#1e2a47;color:#dbe6ff;border-radius:10px;
+    padding:6px 11px;font-family:inherit;font-size:13px;text-align:center;line-height:1.25}
+  .tab b{display:block;font-size:16px;color:#fff}
+  .tab.on{border-color:#ffd977;background:#3a2f14;color:#ffe9b0}
+  .tab.done{border-color:#57d977}
+  .hud{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-bottom:10px}
+  .stat{background:linear-gradient(180deg,#243354,#1a2745);border:1.5px solid #46598a;border-radius:12px;
+    padding:6px 10px;text-align:center}
+  .stat .k{font-size:10.5px;letter-spacing:1.8px;text-transform:uppercase;color:#9db4dd}
+  .stat .v{font-size:25px;font-weight:bold;color:#fff;line-height:1.15}
+  .stat.hot{border-color:#ffd977;background:linear-gradient(180deg,#4a3a16,#33270e)}
+  .stat.hot .v{color:#ffd977;font-size:30px}
+  .stage{display:grid;grid-template-columns:1fr 168px 1fr;gap:10px;align-items:start}
+  .panel{background:#0d1424;border:3px solid #46598a;border-radius:16px;padding:8px;position:relative}
+  .panel h2{font-size:16px;color:#ffe9b0;display:flex;justify-content:space-between;padding:0 4px 6px}
+  .panel h2 span{color:#9db4dd;font-size:13px}
+  canvas{display:block;width:100%;height:auto;border-radius:10px;cursor:crosshair;background:#222}
+  .mid{display:flex;flex-direction:column;gap:8px}
+  .remain{background:linear-gradient(180deg,#5a1f2e,#3c1420);border:2.5px solid #ff7d9c;border-radius:16px;
+    text-align:center;padding:10px 4px 8px}
+  .remain .k{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#ffb9c9}
+  .remain .n{font-size:58px;font-weight:bold;color:#fff;line-height:1}
+  .remain .s{font-size:13px;color:#ffd3dd}
+  .lensbox{background:#1a2745;border:1.5px solid #57c8d9;border-radius:14px;padding:8px 10px;font-size:13px;color:#c9ecf2}
+  .lensbox b{color:#7de6f2;font-size:15px}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  button.act{cursor:pointer;border:2px solid #46598a;background:#243354;color:#fff;border-radius:10px;
+    padding:9px 4px;font-family:inherit;font-size:14.5px}
+  button.act:hover{border-color:#ffd977}
+  button.act:disabled{opacity:.42;cursor:default}
+  .check{background:#1a2745;border:1.5px solid #46598a;border-radius:14px;padding:8px 10px}
+  .check h3{font-size:12px;letter-spacing:1.8px;text-transform:uppercase;color:#9db4dd;margin-bottom:6px}
+  .grid12{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+  .cell{text-align:center;border:1.5px solid #46598a;border-radius:8px;padding:4px 0;font-size:14px;color:#8fa6cf;background:#141f38}
+  .cell.found{border-color:#57d977;color:#0d2b16;background:#57d977;font-weight:bold}
+  .cell.next{border-color:#ffd977;color:#ffd977}
+  .goals{background:#1a2745;border:1.5px solid #46598a;border-radius:14px;padding:8px 10px;font-size:13px;color:#c7d6f4;line-height:1.55}
+  .goals b{color:#ffd977}
+  footer{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;padding:10px 4px 2px;
+    font-size:13.5px;color:#a9bde0}
+  footer b{color:#ffe9b0}
+  #banner{display:none;margin:0 0 10px;background:linear-gradient(90deg,#14532d,#1d7a43,#14532d);
+    border:2px solid #57d977;border-radius:14px;padding:12px 18px;font-size:19px;text-align:center;color:#eaffef}
+  #banner.show{display:block}
+  .shake{animation:shk .32s ease}
+  @keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Twin-Lens Atlas<small>Spot the Difference · 4 Scenes · 48 Differences</small></h1>
+    <nav class="tabs" id="tabs" aria-label="Scene select"></nav>
+  </header>
+  <div id="banner" role="status"></div>
+  <section class="hud" aria-label="Game status">
+    <div class="stat"><div class="k">Scene</div><div class="v" id="hScene">1 / 4</div></div>
+    <div class="stat"><div class="k">Found</div><div class="v" id="hFound">0 / 12</div></div>
+    <div class="stat hot"><div class="k">Still to find</div><div class="v" id="hRemain">12</div></div>
+    <div class="stat"><div class="k">Score</div><div class="v" id="hScore">0</div></div>
+    <div class="stat"><div class="k">Streak ×</div><div class="v" id="hStreak">0</div></div>
+    <div class="stat"><div class="k">Time</div><div class="v" id="hTime">00:00</div></div>
+    <div class="stat"><div class="k">Accuracy</div><div class="v" id="hAcc">100%</div></div>
+    <div class="stat"><div class="k">Hints left</div><div class="v" id="hHints">3</div></div>
+  </section>
+  <main class="stage">
+    <section class="panel" id="panelA">
+      <h2><span id="nameA">Harbor Market Morning</span><span>Picture A · original</span></h2>
+      <canvas id="cvA" width="640" height="560" aria-label="Original picture, click a difference"></canvas>
+    </section>
+    <aside class="mid">
+      <div class="remain"><div class="k">Differences left</div><div class="n" id="bigRemain">12</div>
+        <div class="s" id="remainSub">of 12 in this scene</div></div>
+      <div class="lensbox"><b>◎ Twin Lens ×1.9</b><br>Hover either picture: the lens shows the
+        <i>other</i> picture zoomed, ringed on both sides.</div>
+      <div class="btns">
+        <button class="act" id="btnHint">Hint (H)</button>
+        <button class="act" id="btnPause">Pause (P)</button>
+        <button class="act" id="btnRestart">Restart (R)</button>
+        <button class="act" id="btnNext">Next scene →</button>
+      </div>
+      <div class="check"><h3>Checklist · 12 to spot</h3><div class="grid12" id="grid12"></div></div>
+      <div class="goals" id="goals"></div>
+    </aside>
+    <section class="panel" id="panelB">
+      <h2><span id="nameB">Harbor Market Morning</span><span>Picture B · 12 changes</span></h2>
+      <canvas id="cvB" width="640" height="560" aria-label="Changed picture, click a difference"></canvas>
+    </section>
+  </main>
+  <footer>
+    <span><b>Click</b> either picture to mark · <b>Arrows</b> move lens · <b>Enter</b> mark · <b>H</b> hint · <b>1–4</b> scenes</span>
+    <span id="footCounts"></span>
+    <span>Correct <b>+100</b> · streak bonus <b>+25×</b> · wrong <b>−40</b> · hint <b>−60</b></span>
+  </footer>
+</div>
+<script>
+"use strict";
+/* Twin-Lens Atlas systems, in plain names: the Twin Lens magnifier that
+   mirrors one picture inside the other, the mirrored found-marker rings,
+   the remaining-differences counter and 12-cell checklist, streak scoring
+   with wrong-click penalties, the limited hint glow, the par-time star
+   goals, keyboard lens steering, and four painted scenes whose variant
+   flags are the only thing that changes between picture A and picture B. */
+const PW = 640, PH = 560;
+const $ = id => document.getElementById(id);
+const clampN = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+function seededRng(seedNum) {
+  let s = seedNum >>> 0;
+  return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+function circ(c, x, y, r, fill) { c.fillStyle = fill; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); }
+function ell(c, x, y, rx, ry, fill, rot) {
+  c.fillStyle = fill; c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, 6.2832); c.fill();
+}
+function rrect(c, x, y, w, h, r, fill) {
+  c.fillStyle = fill; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill();
+}
+function poly(c, pts, fill) {
+  c.fillStyle = fill; c.beginPath(); c.moveTo(pts[0], pts[1]);
+  for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]);
+  c.closePath(); c.fill();
+}
+function strokeLine(c, x1, y1, x2, y2, w, col) {
+  c.strokeStyle = col; c.lineWidth = w; c.lineCap = "round";
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+}
+function grad(c, y0, y1, stops) {
+  const g = c.createLinearGradient(0, y0, 0, y1);
+  for (const [at, col] of stops) g.addColorStop(at, col);
+  return g;
+}
+/* A person at natural proportion: head is about one seventh of the height. */
+function person(c, x, groundY, hgt, o) {
+  const bob = o.bob || 0, top = groundY - hgt + bob, headR = hgt / 14;
+  const hipY = top + hgt * 0.52, shoY = top + hgt * 0.20;
+  const step = o.step || 0;
+  strokeLine(c, x, hipY, x - hgt * 0.11 + step, groundY + bob, hgt * 0.075, o.pants);
+  strokeLine(c, x, hipY, x + hgt * 0.11 - step, groundY + bob, hgt * 0.075, o.pants);
+  ell(c, x - hgt * 0.11 + step, groundY + bob, hgt * 0.055, hgt * 0.028, "#33302c");
+  ell(c, x + hgt * 0.11 - step, groundY + bob, hgt * 0.055, hgt * 0.028, "#33302c");
+  poly(c, [x - hgt * 0.13, hipY + 2, x + hgt * 0.13, hipY + 2, x + hgt * 0.105, shoY, x - hgt * 0.105, shoY], o.shirt);
+  if (o.apron) poly(c, [x - hgt * 0.09, hipY + 4, x + hgt * 0.09, hipY + 4, x + hgt * 0.07, shoY + 8, x - hgt * 0.07, shoY + 8], o.apron);
+  const armSwing = o.arm === undefined ? hgt * 0.16 : o.arm;
+  strokeLine(c, x - hgt * 0.10, shoY + 3, x - hgt * 0.20, shoY + armSwing, hgt * 0.058, o.shirt);
+  strokeLine(c, x + hgt * 0.10, shoY + 3, x + hgt * 0.20, shoY + (o.arm2 === undefined ? armSwing : o.arm2), hgt * 0.058, o.shirt);
+  circ(c, x - hgt * 0.20, shoY + armSwing, hgt * 0.035, o.skin);
+  circ(c, x + hgt * 0.20, shoY + (o.arm2 === undefined ? armSwing : o.arm2), hgt * 0.035, o.skin);
+  circ(c, x, top + headR, headR, o.skin);
+  c.fillStyle = o.hair; c.beginPath();
+  c.arc(x, top + headR * 0.92, headR * 1.02, Math.PI * 1.02, Math.PI * 1.98); c.fill();
+  if (o.hat) {
+    ell(c, x, top + headR * 0.72, headR * 1.75, headR * 0.42, o.hat);
+    c.fillStyle = o.hat; c.beginPath();
+    c.arc(x, top + headR * 0.72, headR * 1.05, Math.PI, 0); c.fill();
+  }
+  circ(c, x - headR * 0.34, top + headR * 1.05, headR * 0.09, "#2b2118");
+  circ(c, x + headR * 0.34, top + headR * 1.05, headR * 0.09, "#2b2118");
+}
+function gull(c, x, y, s, flap) {
+  ell(c, x, y, 13 * s, 5.5 * s, "#ffffff");
+  circ(c, x + 12 * s, y - 3 * s, 4.6 * s, "#ffffff");
+  poly(c, [x + 16 * s, y - 3 * s, x + 24 * s, y - 1.4 * s, x + 16 * s, y], "#f59e0b");
+  const wy = y - (9 + flap * 5) * s;
+  poly(c, [x - 2 * s, y - 2 * s, x - 22 * s, wy, x - 6 * s, y + 2 * s], "#dbe7f2");
+  poly(c, [x + 2 * s, y - 2 * s, x + 16 * s, wy - 3 * s, x + 8 * s, y + 2 * s], "#eef4fa");
+  circ(c, x + 13 * s, y - 4 * s, 1.1 * s, "#1f2937");
+}
+function catFigure(c, x, y, s, fur, sitting) {
+  ell(c, x, y - 8 * s, 16 * s, 10 * s, fur);
+  circ(c, x + 15 * s, y - 17 * s, 8.5 * s, fur);
+  poly(c, [x + 9 * s, y - 23 * s, x + 11 * s, y - 31 * s, x + 15 * s, y - 24 * s], fur);
+  poly(c, [x + 16 * s, y - 24 * s, x + 20 * s, y - 31 * s, x + 22 * s, y - 22 * s], fur);
+  c.strokeStyle = fur; c.lineWidth = 4.4 * s; c.lineCap = "round";
+  c.beginPath(); c.moveTo(x - 15 * s, y - 9 * s);
+  c.quadraticCurveTo(x - 30 * s, y - (sitting ? 4 : 22) * s, x - 24 * s, y - (sitting ? 16 : 30) * s); c.stroke();
+  if (!sitting) for (const dx of [-10, -3, 7, 13]) strokeLine(c, x + dx * s, y - 3 * s, x + dx * s, y + 6 * s, 3.6 * s, fur);
+  circ(c, x + 18 * s, y - 18 * s, 1.3 * s, "#17202a");
+  poly(c, [x + 22 * s, y - 15 * s, x + 25 * s, y - 14 * s, x + 22 * s, y - 13 * s], "#e88ca0");
+}
+function dogFigure(c, x, y, s, fur, patch) {
+  ell(c, x, y - 14 * s, 21 * s, 11 * s, fur);
+  ell(c, x - 4 * s, y - 17 * s, 9 * s, 7 * s, patch);
+  circ(c, x + 21 * s, y - 24 * s, 9.5 * s, fur);
+  ell(c, x + 29 * s, y - 20 * s, 7 * s, 4.6 * s, fur);
+  circ(c, x + 35 * s, y - 21 * s, 2.2 * s, "#241d18");
+  ell(c, x + 17 * s, y - 24 * s, 4 * s, 8.5 * s, patch, 0.35);
+  circ(c, x + 24 * s, y - 26 * s, 1.5 * s, "#17202a");
+  for (const dx of [-15, -8, 11, 17]) strokeLine(c, x + dx * s, y - 6 * s, x + dx * s, y + 7 * s, 4.2 * s, fur);
+  c.strokeStyle = fur; c.lineWidth = 4.6 * s; c.lineCap = "round";
+  c.beginPath(); c.moveTo(x - 20 * s, y - 18 * s);
+  c.quadraticCurveTo(x - 33 * s, y - 30 * s, x - 27 * s, y - 38 * s); c.stroke();
+  strokeLine(c, x + 15 * s, y - 29 * s, x + 18 * s, y - 17 * s, 3.4 * s, "#c0392b");
+}
+function butterfly(c, x, y, s, wing, flap) {
+  const lift = 0.55 + flap * 0.45;
+  ell(c, x - 9 * s, y - 5 * s * lift, 10 * s, 6.5 * s, wing, -0.6);
+  ell(c, x + 9 * s, y - 5 * s * lift, 10 * s, 6.5 * s, wing, 0.6);
+  ell(c, x - 7 * s, y + 5 * s, 7.5 * s, 5 * s, wing, 0.5);
+  ell(c, x + 7 * s, y + 5 * s, 7.5 * s, 5 * s, wing, -0.5);
+  ell(c, x, y, 2.2 * s, 9 * s, "#2d2118");
+  strokeLine(c, x, y - 8 * s, x - 6 * s, y - 15 * s, 1.4 * s, "#2d2118");
+  strokeLine(c, x, y - 8 * s, x + 6 * s, y - 15 * s, 1.4 * s, "#2d2118");
+}
+function pineTree(c, x, baseY, hgt, tone) {
+  rrect(c, x - 3, baseY - hgt * 0.16, 6, hgt * 0.16, 2, "#5b3a22");
+  for (let i = 0; i < 4; i++) {
+    const wHalf = hgt * (0.30 - i * 0.055), yy = baseY - hgt * (0.12 + i * 0.21);
+    poly(c, [x - wHalf, yy, x + wHalf, yy, x, yy - hgt * 0.34], tone);
+  }
+  poly(c, [x - hgt * 0.07, baseY - hgt * 0.90, x + hgt * 0.07, baseY - hgt * 0.90, x, baseY - hgt * 1.02], "#f4f9ff");
+}
+function crateBox(c, x, y, w, h, tone) {
+  rrect(c, x, y, w, h, 3, tone);
+  c.strokeStyle = "rgba(70,42,18,.55)"; c.lineWidth = 2;
+  c.strokeRect(x + 2, y + 2, w - 4, h - 4);
+  strokeLine(c, x + 2, y + 2, x + w - 2, y + h - 2, 1.6, "rgba(70,42,18,.4)");
+  strokeLine(c, x + w - 2, y + 2, x + 2, y + h - 2, 1.6, "rgba(70,42,18,.4)");
+}
+function lanternOrb(c, x, y, r, col, glow) {
+  if (glow) { const g = c.createRadialGradient(x, y, 2, x, y, r * 3.1);
+    g.addColorStop(0, "rgba(255,214,120,.55)"); g.addColorStop(1, "rgba(255,214,120,0)");
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 3.1, 0, 6.2832); c.fill(); }
+  ell(c, x, y, r * 0.82, r, col);
+  c.strokeStyle = "rgba(90,40,10,.45)"; c.lineWidth = 1.4;
+  for (const f of [-0.45, 0, 0.45]) { c.beginPath(); c.ellipse(x, y, Math.abs(f) * r + 2, r, 0, 0, 6.2832); c.stroke(); }
+  rrect(c, x - r * 0.4, y - r - 3, r * 0.8, 5, 2, "#7a4d12");
+  strokeLine(c, x, y + r, x, y + r + 8, 2, "#d9a441");
+}
+function cloudPuff(c, x, y, s, col) {
+  ell(c, x, y, 44 * s, 16 * s, col); ell(c, x - 30 * s, y + 5 * s, 30 * s, 12 * s, col);
+  ell(c, x + 32 * s, y + 5 * s, 32 * s, 13 * s, col); ell(c, x + 2 * s, y - 11 * s, 28 * s, 15 * s, col);
+}
+function flowerDots(c, rng, x0, y0, w, h, n, cols) {
+  for (let i = 0; i < n; i++) {
+    const x = x0 + rng() * w, y = y0 + rng() * h, col = cols[(rng() * cols.length) | 0];
+    for (let p = 0; p < 5; p++) { const a = p * 1.2566;
+      circ(c, x + Math.cos(a) * 3.4, y + Math.sin(a) * 3.4, 2.9, col); }
+    circ(c, x, y, 2.2, "#fff3b0");
+  }
+}
+function buntingRow(c, x0, y0, x1, y1, sag, cols, t) {
+  c.strokeStyle = "rgba(40,30,20,.6)"; c.lineWidth = 1.8; c.beginPath();
+  c.moveTo(x0, y0); c.quadraticCurveTo((x0 + x1) / 2, Math.max(y0, y1) + sag, x1, y1); c.stroke();
+  const n = 9;
+  for (let i = 0; i < n; i++) {
+    const f = (i + 0.5) / n, sway = Math.sin(t * 2 + i * 1.3) * 2;
+    const x = x0 + (x1 - x0) * f, y = y0 + (y1 - y0) * f + sag * 2 * f * (1 - f) * 1.0;
+    poly(c, [x - 9, y, x + 9, y, x + sway, y + 19], cols[i % cols.length]);
+  }
+}
+
+/* ---------------- Scene 1: Harbor Market Morning ---------------- */
+function drawHarbor(c, v, t) {
+  c.fillStyle = grad(c, 0, 310, [[0, "#6fa8dc"], [0.62, "#bcd9ee"], [1, "#ffe3b3"]]);
+  c.fillRect(0, 0, PW, 312);
+  if (v.has(2)) { circ(c, 150, 95, 23, "#f2e3c2"); circ(c, 150, 95, 31, "rgba(242,227,194,.35)"); }
+  else { circ(c, 150, 95, 46, "rgba(255,205,90,.35)"); circ(c, 150, 95, 34, "#ffd35c"); }
+  cloudPuff(c, 300, 70, 0.9, "rgba(255,255,255,.92)");
+  cloudPuff(c, 470, 52, 0.7, "rgba(255,255,255,.85)");
+  cloudPuff(c, 82, 168, 0.62, "rgba(255,250,240,.8)");
+  const flap = Math.sin(t * 6) * 0.5 + 0.5;
+  gull(c, 238, 118, 0.9, flap); gull(c, 392, 88, 0.7, 1 - flap); gull(c, 452, 150, 0.8, flap);
+  if (!v.has(4)) gull(c, 118, 128, 1.05, 1 - flap);
+  /* distant headland + lighthouse */
+  poly(c, [430, 312, 520, 252, 640, 282, 640, 312], "#5d7d68");
+  const stripe = v.has(1) ? "#14919b" : "#d64541";
+  for (let i = 0; i < 5; i++) {
+    const y = 318 - i * 42, wTop = 21 - i * 1.6, wBot = 23 - i * 1.6;
+    poly(c, [548 - wBot, y, 548 + wBot, y, 548 + wTop, y - 42, 548 - wTop, y - 42], i % 2 ? "#f7f3e8" : stripe);
+  }
+  rrect(c, 528, 96, 40, 26, 4, "#2f3b4c"); circ(c, 548, 109, 9, "#ffe98a");
+  poly(c, [522, 98, 574, 98, 548, 76], "#8c2f2f");
+  rrect(c, 500, 300, 96, 44, 4, "#f2e4c8"); poly(c, [492, 302, 604, 302, 548, 272], "#9c4a2f");
+  rrect(c, 534, 306, 28, 26, 3, v.has(10) ? "#3d4a5c" : "#ffd35c");
+  rrect(c, 508, 312, 16, 20, 2, "#7fb2d9"); rrect(c, 574, 312, 16, 20, 2, "#7fb2d9");
+  /* sea */
+  c.fillStyle = grad(c, 308, 446, [[0, "#3d9db8"], [1, "#1d6f8e"]]); c.fillRect(0, 308, PW, 138);
+  c.strokeStyle = "rgba(255,255,255,.5)"; c.lineWidth = 2.4;
+  for (let row = 0; row < 5; row++) for (let i = 0; i < 9; i++) {
+    const x = 26 + i * 72 + ((row * 31 + Math.sin(t * 1.6 + row) * 7) % 40), y = 326 + row * 24;
+    c.beginPath(); c.arc(x, y, 15, Math.PI * 1.12, Math.PI * 1.88); c.stroke();
+  }
+  /* buoy */
+  poly(c, [78, 368, 106, 368, 99, 340, 85, 340], v.has(9) ? "#2ea86a" : "#f2762e");
+  rrect(c, 84, 350, 16, 7, 2, "#ffffff"); circ(c, 92, 334, 5, "#ffe98a");
+  /* big fishing boat */
+  const bobB = Math.sin(t * 1.4) * 2.4;
+  strokeLine(c, 340, 356 + bobB, 340, 196 + bobB, 5, "#6b4423");
+  poly(c, [346, 210 + bobB, 346, 340 + bobB, 428, 340 + bobB], v.has(3) ? "#f2b33d" : "#fbf6ea");
+  poly(c, [334, 226 + bobB, 334, 340 + bobB, 268, 340 + bobB], "#e8f0f4");
+  if (!v.has(8)) poly(c, [340, 196 + bobB, 374, 205 + bobB, 340, 216 + bobB], "#d64541");
+  poly(c, [252, 356 + bobB, 448, 356 + bobB, 416, 398 + bobB, 282, 398 + bobB], "#8c4a2d");
+  rrect(c, 252, 348 + bobB, 196, 12, 4, "#c97b4a");
+  crateBox(c, 300, 322 + bobB, 34, 26, "#b98a52"); crateBox(c, 368, 326 + bobB, 30, 22, "#a87c48");
+  circ(c, 352, 336 + bobB, 9, "#d64541"); circ(c, 352, 336 + bobB, 4.5, "#f7f3e8");
+  /* small boat */
+  const bobS = Math.cos(t * 1.7) * 2;
+  poly(c, [52, 398 + bobS, 196, 398 + bobS, 172, 428 + bobS, 76, 428 + bobS], "#2e6f8e");
+  strokeLine(c, 124, 398 + bobS, 124, 316 + bobS, 4, "#6b4423");
+  poly(c, [130, 326 + bobS, 130, 390 + bobS, 176, 390 + bobS], "#f6e7c8");
+  person(c, 104, 400 + bobS, 52, { shirt: "#e0e6ee", pants: "#374151", skin: "#c98a5e", hair: "#2b2118", hat: "#d64541" });
+  /* dock */
+  c.fillStyle = "#9a6b40"; c.fillRect(0, 442, PW, 118);
+  c.strokeStyle = "rgba(80,50,22,.5)"; c.lineWidth = 2;
+  for (let x = 8; x < PW; x += 46) { c.beginPath(); c.moveTo(x, 444); c.lineTo(x - 14, 560); c.stroke(); }
+  c.fillStyle = "rgba(255,235,200,.16)"; c.fillRect(0, 442, PW, 9);
+  for (const px of [30, 610]) { rrect(c, px, 428, 13, 54, 4, "#6b4423"); circ(c, px + 6, 428, 8, "#8c5a30"); }
+  buntingRow(c, 36, 434, 330, 420, 30, ["#d64541", "#f2b33d", "#2ea86a", "#3d7bd9"], t);
+  /* left market stall */
+  const awn = v.has(5) ? "#2e6fd9" : "#d64541";
+  for (const px of [52, 208]) rrect(c, px, 428, 9, 112, 3, "#6b4423");
+  for (let i = 0; i < 6; i++) {
+    poly(c, [40 + i * 31, 404, 71 + i * 31, 404, 78 + i * 31, 438, 34 + i * 31, 438], i % 2 ? "#fbf6ea" : awn);
+    circ(c, 49 + i * 31, 440, 8.5, i % 2 ? "#fbf6ea" : awn);
+  }
+  strokeLine(c, 34, 438, 226, 438, 3.4, "rgba(90,50,20,.55)");
+  rrect(c, 46, 492, 176, 44, 4, "#7a4d26");
+  const rngH = seededRng(7101);
+  for (let i = 0; i < 14; i++) { const x = 58 + i * 12.4;
+    circ(c, x, 486 - (i % 3) * 7, 7.5, ["#e85447", "#f2a33d", "#7ac74f", "#e8d44d"][i % 4]); }
+  for (let i = 0; i < 8; i++) rrect(c, 60 + i * 20, 462, 9, 22, 3, ["#7a3b2e", "#2e6f5e", "#b8862e"][i % 3]);
+  person(c, 130, 492, 66, { shirt: "#f2e4c8", pants: "#5b4a36", skin: "#8a5a3b", hair: "#171310" });
+  /* right stall + lantern */
+  for (const px of [428, 572]) rrect(c, px, 452, 9, 96, 3, "#6b4423");
+  for (let i = 0; i < 5; i++) {
+    poly(c, [418 + i * 33, 428, 451 + i * 33, 428, 458 + i * 33, 460, 412 + i * 33, 460], i % 2 ? "#fbf6ea" : "#2ea86a");
+    circ(c, 427 + i * 33, 462, 8.5, i % 2 ? "#fbf6ea" : "#2ea86a");
+  }
+  /* rope coils, fish boxes and a gull keeping watch on the mooring post */
+  for (const [rx, ry] of [[300, 528], [614, 486]]) {
+    for (let ring = 0; ring < 3; ring++) {
+      c.strokeStyle = ring % 2 ? "#c9a86a" : "#a8844e"; c.lineWidth = 3.4;
+      c.beginPath(); c.ellipse(rx, ry, 17 - ring * 4.4, 7 - ring * 1.7, 0, 0, 6.2832); c.stroke();
+    }
+  }
+  crateBox(c, 356, 512, 42, 30, "#7d9db0"); crateBox(c, 362, 484, 34, 28, "#93b2c2");
+  for (let fi = 0; fi < 4; fi++) ell(c, 368 + fi * 8, 488, 6.4, 3, "#d7e6ee", -0.3);
+  gull(c, 36, 420, 0.85, Math.sin(t * 5) * 0.3 + 0.5);
+  rrect(c, 424, 508, 162, 36, 4, "#7a4d26");
+  for (let i = 0; i < 10; i++) ell(c, 440 + i * 15, 502, 8, 5.5, ["#c0d6e4", "#8fb8cc", "#e8b4b8"][i % 3]);
+  strokeLine(c, 452, 458, 452, 474, 2, "#4a3520");
+  lanternOrb(c, 452, 488, 13, v.has(11) ? "#37c8d9" : "#e85447", true);
+  lanternOrb(c, 548, 488, 11, "#f2b33d", true);
+  /* crates, barrels, people, cat */
+  crateBox(c, 446, 512, 40, 34, "#b98a52"); crateBox(c, 450, 480, 34, 32, "#a87c48");
+  if (v.has(6)) crateBox(c, 454, 450, 28, 30, "#c49a5e");
+  for (const bx of [238, 266]) { ell(c, bx, 522, 15, 24, "#8c5a30"); ell(c, bx, 500, 13, 6, "#a8743f");
+    strokeLine(c, bx - 14, 514, bx + 14, 514, 3, "#5b3a22"); strokeLine(c, bx - 14, 532, bx + 14, 532, 3, "#5b3a22"); }
+  person(c, 252, 540, 86, { shirt: "#2e6f8e", pants: "#374151", skin: "#c98a5e", hair: "#3a2a1a",
+    hat: v.has(7) ? "#8e44ad" : "#f2c94c", bob: Math.sin(t * 2.2) * 1.6, arm: 26, arm2: -6 });
+  person(c, 322, 546, 80, { shirt: "#e85447", pants: "#2f3b4c", skin: "#6e452a", hair: "#120e0c",
+    step: Math.sin(t * 3.4) * 6, bob: Math.abs(Math.sin(t * 3.4)) * -2 });
+  person(c, 392, 538, 74, { shirt: "#f2e4c8", pants: "#7a4d8e", skin: "#e8b88a", hair: "#6b4423", hat: "#2ea86a" });
+  if (!v.has(12)) catFigure(c, 586, 534, 0.95, "#3c3c44", true);
+  flowerDots(c, rngH, 20, 520, 180, 30, 7, ["#e88ca0", "#f2d06b", "#ffffff"]);
+}
+
+/* ---------------- Scene 2: Alpine Village Station ---------------- */
+function drawAlpine(c, v, t) {
+  c.fillStyle = grad(c, 0, 330, [[0, "#8fc3ea"], [1, "#e8f3fb"]]); c.fillRect(0, 0, PW, 340);
+  circ(c, 566, 66, 27, "#fff2c2"); circ(c, 566, 66, 38, "rgba(255,242,194,.4)");
+  cloudPuff(c, 140, 62, 0.8, "rgba(255,255,255,.95)"); cloudPuff(c, 392, 44, 0.62, "rgba(255,255,255,.9)");
+  poly(c, [-20, 330, 150, 120, 300, 330], "#7d94ad");
+  poly(c, [150, 120, 196, 178, 168, 196, 140, 172, 116, 190], "#ffffff");
+  poly(c, [210, 330, 430, 84, 640, 330], "#6d87a3");
+  poly(c, [430, 84, 486, 152, 452, 172, 424, 140, 398, 160], "#ffffff");
+  if (!v.has(9)) { strokeLine(c, 430, 84, 430, 56, 3, "#4a3520");
+    poly(c, [430, 56, 458, 62, 430, 70], "#d64541"); }
+  poly(c, [430, 330, 560, 190, 680, 330], "#87a3ba");
+  poly(c, [560, 190, 592, 232, 566, 244, 544, 226], "#ffffff");
+  const rngA = seededRng(2207);
+  for (let i = 0; i < 16; i++) pineTree(c, 18 + rngA() * 604, 348 + rngA() * 26, 52 + rngA() * 58,
+    ["#1e5c3f", "#276e4a", "#184c34"][i % 3]);
+  if (!v.has(4)) pineTree(c, 70, 392, 118, "#1e5c3f");
+  pineTree(c, 606, 398, 104, "#276e4a"); pineTree(c, 36, 470, 88, "#184c34");
+  /* station building + clock tower */
+  rrect(c, 96, 282, 238, 128, 5, "#f0e2c4");
+  poly(c, [82, 288, 348, 288, 292, 238, 138, 238], "#7a4a30");
+  poly(c, [82, 288, 348, 288, 330, 272, 100, 272], "#ffffff");
+  rrect(c, 138, 168, 64, 142, 5, "#e6d3ae");
+  poly(c, [128, 172, 212, 172, 170, 112], "#5b3a4e");
+  poly(c, [150, 138, 190, 138, 170, 112], "#ffffff");
+  circ(c, 170, 196, 27, "#ffffff"); circ(c, 170, 196, 27, "rgba(0,0,0,0)");
+  c.strokeStyle = "#4a3520"; c.lineWidth = 3.4; c.beginPath(); c.arc(170, 196, 26, 0, 6.2832); c.stroke();
+  for (let i = 0; i < 12; i++) { const a = i * 0.5236;
+    circ(c, 170 + Math.cos(a) * 20, 196 + Math.sin(a) * 20, 1.9, "#4a3520"); }
+  const hAng = v.has(1) ? 2.4 : -0.7, mAng = v.has(1) ? 5.5 : 1.1;
+  strokeLine(c, 170, 196, 170 + Math.cos(hAng) * 13, 196 + Math.sin(hAng) * 13, 4.4, "#2b2118");
+  strokeLine(c, 170, 196, 170 + Math.cos(mAng) * 20, 196 + Math.sin(mAng) * 20, 3, "#2b2118");
+  circ(c, 170, 196, 3.4, "#c0392b");
+  rrect(c, 196, 206, 22, 34, 8, "#5b3a22");
+  if (!v.has(11)) for (let i = 0; i < 4; i++)
+    circ(c, 262 + i * 13, 232 - i * 15 + Math.sin(t * 1.8 + i) * 2, 8 + i * 3.4, "rgba(255,255,255,.82)");
+  rrect(c, 248, 238, 20, 30, 3, "#8c5a30");
+  for (let i = 0; i < 4; i++) rrect(c, 112 + i * 54, 308, 34, 42, 4, i === 2 && v.has(3) ? "#3d4a5c" : "#ffd98a");
+  for (let i = 0; i < 4; i++) { c.strokeStyle = "#7a5a36"; c.lineWidth = 2.4;
+    c.strokeRect(112 + i * 54, 308, 34, 42);
+    strokeLine(c, 129 + i * 54, 308, 129 + i * 54, 350, 2, "#7a5a36"); }
+  rrect(c, 196, 356, 42, 54, 5, "#6b4423"); circ(c, 230, 384, 3.4, "#f2c94c");
+  rrect(c, 104, 262, 120, 20, 5, "#5b3a4e");
+  c.fillStyle = "#ffe9b0"; c.font = "bold 13px Georgia"; c.textAlign = "center";
+  c.fillText("ALPEN BAHNHOF", 164, 277);
+  /* train */
+  const trainY = 392;
+  rrect(c, 352, trainY - 58, 118, 72, 10, "#2f3b4c");
+  poly(c, [470, trainY - 58, 512, trainY - 22, 512, trainY + 14, 470, trainY + 14], "#2f3b4c");
+  rrect(c, 486, trainY - 40, 22, 26, 4, "#bfe3f2");
+  for (let i = 0; i < 3; i++) rrect(c, 364 + i * 36, trainY - 46, 27, 30, 4, "#bfe3f2");
+  rrect(c, 352, trainY - 8, 160, 9, 3, "#f2c94c");
+  const carriage = v.has(2) ? "#2ea86a" : "#c0392b";
+  rrect(c, 522, trainY - 54, 112, 68, 9, carriage);
+  for (let i = 0; i < 3; i++) rrect(c, 532 + i * 34, trainY - 42, 25, 28, 4, "#ffe9b0");
+  rrect(c, 522, trainY - 6, 112, 8, 3, "#f7f3e8");
+  for (const wx of [378, 428, 492, 548, 606]) { circ(c, wx, trainY + 22, 13, "#22262e"); circ(c, wx, trainY + 22, 5.5, "#9aa7b5"); }
+  c.fillStyle = "#eef4fa"; c.fillRect(0, 428, PW, 132);
+  strokeLine(c, 0, 424, PW, 424, 5, "#5b6672"); strokeLine(c, 0, 434, PW, 434, 4, "#8a95a3");
+  for (let x = 12; x < PW; x += 34) rrect(c, x, 428, 20, 5, 2, "#7a5a36");
+  /* platform people + props */
+  const lampGlow = !v.has(8);
+  for (const lx of [250, 560]) {
+    strokeLine(c, lx, 520, lx, 428, 5, "#2f3b4c");
+    if (lampGlow || lx === 560) circ(c, lx, 420, 21, "rgba(255,217,138,.4)");
+    circ(c, lx, 420, 9, (lampGlow || lx === 560) ? "#ffe98a" : "#5b6672");
+    poly(c, [lx - 13, 414, lx + 13, 414, lx, 400], "#2f3b4c");
+  }
+  person(c, 150, 524, 84, { shirt: "#7a4d8e", pants: "#2f3b4c", skin: "#e8b88a", hair: "#3a2a1a", hat: "#e85447" });
+  person(c, 208, 530, 78, { shirt: "#2e6f8e", pants: "#374151", skin: "#8a5a3b", hair: "#120e0c",
+    step: Math.sin(t * 3.2) * 5, bob: Math.abs(Math.sin(t * 3.2)) * -2 });
+  person(c, 520, 532, 86, { shirt: v.has(5) ? "#f2762e" : "#2e6fd9", pants: "#22262e", skin: "#c98a5e",
+    hair: "#6b4423", hat: "#f2c94c", arm: -14, arm2: 30 });
+  strokeLine(c, 492, 536, 552, 536, 4, "#c0392b"); strokeLine(c, 496, 542, 548, 542, 4, "#8c2f2f");
+  person(c, 452, 526, 72, { shirt: "#2ea86a", pants: "#5b4a36", skin: "#6e452a", hair: "#120e0c" });
+  if (!v.has(6)) dogFigure(c, 360, 528, 0.92, "#b98a52", "#6b4423");
+  rrect(c, 282, 500, 40, 30, 6, v.has(10) ? "#2e6fd9" : "#c0392b");
+  strokeLine(c, 294, 500, 294, 490, 4, "#4a3520"); strokeLine(c, 310, 500, 310, 490, 4, "#4a3520");
+  strokeLine(c, 294, 490, 310, 490, 4, "#4a3520");
+  rrect(c, 330, 508, 32, 24, 5, "#2e6f5e");
+  /* signpost + snowman */
+  strokeLine(c, 592, 528, 592, 428, 6, "#6b4423");
+  poly(c, v.has(7) ? [552, 424, 632, 424, 632, 448, 552, 448, 564, 436] : [552, 424, 620, 424, 634, 436, 620, 448, 552, 448],
+    v.has(7) ? "#2e6fd9" : "#8c5a30");
+  c.fillStyle = "#ffffff"; c.font = "bold 12px Georgia"; c.fillText("PISTE 4", 592, 441);
+  circ(c, 110, 522, 24, "#ffffff"); circ(c, 110, 486, 17, "#ffffff"); circ(c, 110, 460, 12.5, "#ffffff");
+  poly(c, [118, 460, 140, 464, 118, 468], "#f2762e");
+  circ(c, 106, 456, 1.9, "#22262e"); circ(c, 114, 456, 1.9, "#22262e");
+  rrect(c, 96, 470, 28, 9, 4, v.has(12) ? "#2e6fd9" : "#d64541");
+  rrect(c, 116, 476, 9, 24, 4, v.has(12) ? "#2e6fd9" : "#d64541");
+  strokeLine(c, 92, 486, 64, 466, 4, "#6b4423"); strokeLine(c, 128, 486, 154, 470, 4, "#6b4423");
+  for (let i = 0; i < 26; i++) circ(c, rngA() * PW, rngA() * 420, 1.8, "rgba(255,255,255,.85)");
+  /* chairlift climbing to the piste, icicles under the station eaves */
+  strokeLine(c, 356, 318, 636, 158, 2.6, "rgba(47,59,76,.75)");
+  strokeLine(c, 356, 330, 636, 170, 2.2, "rgba(47,59,76,.55)");
+  for (let chair = 0; chair < 3; chair++) {
+    const f = 0.22 + chair * 0.3 + Math.sin(t * 0.24) * 0.012;
+    const hx = 356 + 280 * f, hy = 318 - 160 * f;
+    strokeLine(c, hx, hy, hx, hy + 17, 3, "#2f3b4c");
+    rrect(c, hx - 15, hy + 17, 30, 7, 3, "#c0392b");
+    rrect(c, hx - 15, hy + 17, 6, 20, 3, "#8c2f2f");
+    person(c, hx + 3, hy + 30, 34, { shirt: ["#f2762e", "#2e6fd9", "#2ea86a"][chair],
+      pants: "#22262e", skin: "#c98a5e", hair: "#2b2118", hat: "#f2c94c" });
+  }
+  for (let ice = 0; ice < 9; ice++) {
+    const ix = 104 + ice * 27;
+    poly(c, [ix, 286, ix + 7, 286, ix + 3.5, 286 + 13 + (ice % 3) * 6], "rgba(210,235,250,.92)");
+  }
+  for (let stepMark = 0; stepMark < 7; stepMark++)
+    ell(c, 176 + stepMark * 17, 540 + (stepMark % 2) * 7, 6.4, 3, "rgba(160,185,210,.6)", 0.4);
+}
+
+/* ---------------- Scene 3: Botanical Greenhouse ---------------- */
+function drawGreenhouse(c, v, t) {
+  c.fillStyle = grad(c, 0, 560, [[0, "#cfe8d8"], [0.55, "#eaf3dc"], [1, "#cfe0b8"]]);
+  c.fillRect(0, 0, PW, PH);
+  c.fillStyle = v.has(8) ? "rgba(120,170,220,.30)" : "rgba(255,214,140,.34)";
+  c.beginPath(); c.moveTo(70, 300); c.quadraticCurveTo(320, -60, 570, 300); c.closePath(); c.fill();
+  c.strokeStyle = "rgba(70,110,90,.55)"; c.lineWidth = 3;
+  for (let i = 0; i <= 6; i++) { const x = 70 + i * 83.3;
+    c.beginPath(); c.moveTo(x, 300); c.quadraticCurveTo(320, -70 + Math.abs(i - 3) * 26, 640 - x, 300); c.stroke(); }
+  for (const yy of [86, 156, 226]) { c.beginPath();
+    c.moveTo(84, yy + 60); c.quadraticCurveTo(320, yy - 74, 556, yy + 60); c.stroke(); }
+  circ(c, 320, 66, 24, "rgba(255,240,180,.85)");
+  /* back foliage wall */
+  const rngG = seededRng(3307);
+  for (let i = 0; i < 42; i++) {
+    const x = 24 + rngG() * 592, y = 236 + rngG() * 120, r = 20 + rngG() * 30;
+    ell(c, x, y, r, r * 0.72, ["#3e7d4e", "#4c9459", "#2f6b40", "#5da86b"][i % 4], rngG());
+  }
+  /* palm trees */
+  for (const [px, ph] of [[118, 252], [524, 238], [320, 196]]) {
+    c.strokeStyle = "#7a5a36"; c.lineWidth = 9; c.lineCap = "round"; c.beginPath();
+    c.moveTo(px, 452); c.quadraticCurveTo(px + 12, 452 - ph * 0.55, px + 4, 452 - ph); c.stroke();
+    for (let i = 0; i < 9; i++) { const a = -2.85 + i * 0.36, sway = Math.sin(t * 1.3 + i) * 3;
+      const tipX = px + 4 + Math.cos(a) * 118 + sway, tipY = 452 - ph + Math.sin(a) * 88 + 34;
+      c.strokeStyle = i % 2 ? "#2f8f4e" : "#3aa85c"; c.lineWidth = 6.4; c.lineCap = "round";
+      c.beginPath(); c.moveTo(px + 4, 452 - ph);
+      c.quadraticCurveTo(px + 4 + Math.cos(a) * 72, 452 - ph + Math.sin(a) * 62 - 22, tipX, tipY); c.stroke();
+      for (let leaflet = 1; leaflet <= 4; leaflet++) {
+        const f = leaflet / 5, lx = px + 4 + (tipX - px - 4) * f, ly = 452 - ph + (tipY - 452 + ph) * f - Math.sin(f * 3.14) * 13;
+        ell(c, lx, ly, 13 - leaflet * 1.6, 4.2, i % 2 ? "#35975a" : "#43b368", a + 0.85);
+      } }
+    circ(c, px - 4, 458 - ph, 7, "#8c6a34"); circ(c, px + 12, 460 - ph, 6.4, "#8c6a34");
+  }
+  /* hanging plants */
+  for (const hx of [196, 470]) {
+    if (hx === 470 && v.has(6)) continue;
+    strokeLine(c, hx, 66, hx, 104, 2.4, "#5b4a36");
+    poly(c, [hx - 20, 104, hx + 20, 104, hx + 13, 132, hx - 13, 132], "#b45a32");
+    for (let i = 0; i < 6; i++) { const dx = -16 + i * 6.4;
+      c.strokeStyle = "#3aa85c"; c.lineWidth = 3.2; c.beginPath();
+      c.moveTo(hx + dx, 108); c.quadraticCurveTo(hx + dx * 1.5, 140, hx + dx * 1.2, 158 + (i % 3) * 12); c.stroke();
+      ell(c, hx + dx * 1.2, 156 + (i % 3) * 12, 6, 4, "#4c9459", dx * 0.04); }
+  }
+  /* orchid shelves */
+  for (const sx of [34, 452]) {
+    rrect(c, sx, 330, 154, 10, 3, "#7a5a36"); rrect(c, sx, 404, 154, 10, 3, "#7a5a36");
+    for (const lx of [sx + 8, sx + 138]) rrect(c, lx, 330, 8, 122, 3, "#6b4a2a");
+    for (let i = 0; i < 4; i++) for (let shelf = 0; shelf < 2; shelf++) {
+      const x = sx + 24 + i * 38, y = shelf ? 404 : 330;
+      poly(c, [x - 11, y, x + 11, y, x + 8, y - 20, x - 8, y - 20], ["#b45a32", "#2e6f8e", "#7a4d8e", "#c9a13b"][(i + shelf) % 4]);
+      for (let lf = 0; lf < 4; lf++) ell(c, x - 9 + lf * 6, y - 26, 8, 3.6, "#3aa85c", -0.7 + lf * 0.45);
+      const bloomCol = (sx === 34 && i === 1 && shelf === 0)
+        ? (v.has(2) ? "#ffffff" : "#e86aa8")
+        : ["#e86aa8", "#f2f0e6", "#b478d9", "#f2994a"][(i * 2 + shelf) % 4];
+      for (let b = 0; b < 3; b++) { const bx = x - 8 + b * 8, by = y - 40 - (b % 2) * 8;
+        for (let p = 0; p < 5; p++) { const a = p * 1.2566;
+          circ(c, bx + Math.cos(a) * 4, by + Math.sin(a) * 4, 3.6, bloomCol); }
+        circ(c, bx, by, 2.4, "#8e2f5e"); }
+    }
+  }
+  rrect(c, 38, 168, 64, 34, 6, "#5b4a36");
+  ell(c, 70, 185, 15, 8, v.has(12) ? "#f2b33d" : "#57d977", -0.5);
+  strokeLine(c, 58, 192, 82, 178, 2.4, "#2f6b40");
+  /* ground + pond */
+  c.fillStyle = "#a8c686"; c.fillRect(0, 448, PW, 112);
+  for (let i = 0; i < 9; i++) ell(c, 40 + i * 72, 470 + (i % 3) * 26, 30, 9, "rgba(90,140,70,.35)");
+  ell(c, 320, 508, 168, 44, "#8a7a5c"); ell(c, 320, 504, 158, 40, "#3d9db8");
+  ell(c, 320, 498, 140, 32, "#57b8cc");
+  c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = 2;
+  for (let i = 0; i < 4; i++) { c.beginPath();
+    c.ellipse(250 + i * 48, 500 + (i % 2) * 14, 22 + Math.sin(t * 2 + i) * 3, 6, 0, 0, 6.2832); c.stroke(); }
+  const koi = (x, y, col, dir) => { ell(c, x, y, 17, 6.4, col, dir * 0.25);
+    poly(c, [x - dir * 16, y, x - dir * 27, y - 7, x - dir * 27, y + 7], col);
+    circ(c, x + dir * 11, y - 2, 1.8, "#17202a"); ell(c, x - 2, y, 6, 3.4, "rgba(255,255,255,.75)", dir * 0.25); };
+  koi(258, 508, "#f2762e", 1); koi(352, 520, "#f7f3e8", -1); koi(300, 488, "#e85447", 1);
+  if (v.has(3)) koi(408, 496, "#f2c94c", -1);
+  for (const [lx, ly] of [[218, 492], [428, 518], [390, 505]]) {
+    ell(c, lx, ly, 17, 7.5, "#2f8f4e", 0.2); poly(c, [lx, ly, lx + 16, ly - 5, lx + 15, ly + 4], "#57b8cc"); }
+  if (!v.has(10)) for (let p = 0; p < 6; p++) { const a = p * 1.047;
+    ell(c, 390 + Math.cos(a) * 6, 498 + Math.sin(a) * 4, 6.4, 3.6, "#f2a7c3", a); }
+  /* gardener, cat bench, stone lantern, can, pots */
+  person(c, 250, 478, 92, { shirt: "#e8dcc0", pants: "#5b4a36", skin: "#8a5a3b", hair: "#2b2118",
+    hat: "#d9b45c", apron: v.has(9) ? "#f2762e" : "#2e7d4e", bob: Math.sin(t * 2) * 1.4, arm: 34, arm2: 20 });
+  rrect(c, 486, 478, 104, 12, 4, "#7a5a36");
+  for (const lx of [496, 568]) rrect(c, lx, 490, 9, 34, 3, "#6b4a2a");
+  if (!v.has(4)) catFigure(c, 528, 472, 1.0, "#d98e4a", true);
+  rrect(c, 566, 428, 26, 12, 3, "#8a95a3"); rrect(c, 572, 396, 14, 34, 3, "#9aa7b5");
+  rrect(c, 562, 372, 34, 26, 4, "#8a95a3");
+  rrect(c, 570, 378, 18, 14, 3, v.has(11) ? "#3d4a5c" : "#ffd35c");
+  poly(c, [556, 374, 602, 374, 579, 354], "#6b7684");
+  const canCol = v.has(5) ? "#d64541" : "#14919b";
+  ell(c, 430, 528, 19, 14, canCol); rrect(c, 418, 506, 24, 10, 5, canCol);
+  strokeLine(c, 446, 524, 472, 508, 6, canCol); circ(c, 475, 506, 6, canCol);
+  c.strokeStyle = canCol; c.lineWidth = 4.4; c.beginPath();
+  c.arc(414, 522, 13, Math.PI * 0.5, Math.PI * 1.55); c.stroke();
+  for (let i = 0; i < 5; i++) { const x = 66 + i * 44;
+    poly(c, [x - 15, 540, x + 15, 540, x + 11, 512, x - 11, 512], ["#b45a32", "#2e6f8e", "#7a4d8e", "#c9a13b", "#2e7d4e"][i]);
+    for (let lf = 0; lf < 5; lf++) ell(c, x - 11 + lf * 5.5, 504, 9, 4, "#3aa85c", -0.8 + lf * 0.4);
+    if (!(i === 2 && v.has(7))) flowerDots(c, seededRng(900 + i), x - 14, 486, 28, 16, 3,
+      ["#e86aa8", "#f2d06b", "#ffffff", "#b478d9"]); }
+  const flapB = Math.sin(t * 9) * 0.5 + 0.5;
+  butterfly(c, 200, 150 + Math.sin(t * 2.4) * 6, 1.15, v.has(1) ? "#3d7bd9" : "#f2762e", flapB);
+  butterfly(c, 430, 196 + Math.cos(t * 2) * 7, 0.9, "#b478d9", 1 - flapB);
+  butterfly(c, 300, 300 + Math.sin(t * 2.8 + 2) * 5, 0.8, "#f2d06b", flapB);
+  flowerDots(c, rngG, 16, 452, 150, 60, 9, ["#e86aa8", "#ffffff", "#f2d06b"]);
+  flowerDots(c, rngG, 486, 452, 140, 56, 8, ["#b478d9", "#f2994a", "#ffffff"]);
+}
+
+/* ---------------- Scene 4: Night Festival Square ---------------- */
+function drawFestival(c, v, t) {
+  c.fillStyle = grad(c, 0, 560, [[0, "#131a38"], [0.55, "#26315e"], [1, "#3a2b52"]]);
+  c.fillRect(0, 0, PW, PH);
+  const rngF = seededRng(4411);
+  for (let i = 0; i < 90; i++) circ(c, rngF() * PW, rngF() * 300, 0.8 + rngF() * 1.5,
+    rngF() > 0.3 ? "#ffffff" : "#ffe9b0");
+  if (v.has(1)) { circ(c, 90, 80, 27, "#f2ead2"); circ(c, 106, 70, 24, "#1a2247"); }
+  else { circ(c, 90, 80, 30, "#f7efce"); circ(c, 80, 72, 6, "#ddd2ae"); circ(c, 100, 90, 4.6, "#ddd2ae"); }
+  /* rooftops silhouette */
+  c.fillStyle = "#1c2447";
+  const roofs = [[0, 300, 90, 150], [84, 322, 74, 128], [470, 306, 86, 144], [550, 282, 90, 168]];
+  for (const [x, y, w, h] of roofs) { c.fillRect(x, y, w, h);
+    poly(c, [x - 5, y, x + w + 5, y, x + w / 2, y - 34], "#161e3d"); }
+  for (let i = 0; i < 22; i++) {
+    const bx = [14, 96, 484, 564][i % 4] + (i * 23) % 58, by = 330 + ((i * 37) % 86);
+    const litWin = !(i === 19 && v.has(11));
+    rrect(c, bx, by, 11, 15, 2, litWin ? "#ffd98a" : "#2c3763");
+  }
+  rrect(c, 578, 238, 24, 20, 3, v.has(11) ? "#2c3763" : "#ffd35c");
+  /* ferris wheel */
+  const fx = 218, fy = 238, fr = 142, spin = t * 0.07;
+  strokeLine(c, fx, fy, fx - 62, 452, 8, "#46598a"); strokeLine(c, fx, fy, fx + 62, 452, 8, "#46598a");
+  c.strokeStyle = "#8fb8e8"; c.lineWidth = 5; c.beginPath(); c.arc(fx, fy, fr, 0, 6.2832); c.stroke();
+  c.strokeStyle = "rgba(143,184,232,.55)"; c.lineWidth = 3; c.beginPath(); c.arc(fx, fy, fr * 0.68, 0, 6.2832); c.stroke();
+  const cabinCols = ["#e85447", "#f2b33d", "#2ea86a", "#3d7bd9", "#b478d9", "#f2762e", "#37c8d9", "#e86aa8"];
+  for (let i = 0; i < 8; i++) {
+    const a = spin + i * 0.7854, x = fx + Math.cos(a) * fr, y = fy + Math.sin(a) * fr;
+    strokeLine(c, fx, fy, x, y, 2.6, "rgba(180,205,240,.7)");
+    circ(c, fx + Math.cos(a + 0.39) * fr, fy + Math.sin(a + 0.39) * fr, 3.4, "#ffe98a");
+    const col = (i === 6 && v.has(2)) ? "#57d977" : cabinCols[i];
+    strokeLine(c, x, y, x, y + 10, 3, "#dbe6ff");
+    rrect(c, x - 17, y + 10, 34, 26, 7, col);
+    rrect(c, x - 11, y + 15, 22, 12, 3, "#fff6d8");
+  }
+  circ(c, fx, fy, 15, "#ffd977"); circ(c, fx, fy, 7, "#c98a2e");
+  /* lantern strings */
+  const stringCols = ["#e85447", "#f2b33d", "#37c8d9", "#e86aa8", "#57d977"];
+  for (let sRow = 0; sRow < 2; sRow++) {
+    const y0 = 96 + sRow * 62;
+    c.strokeStyle = "rgba(220,225,255,.5)"; c.lineWidth = 1.8; c.beginPath();
+    c.moveTo(-6, y0); c.quadraticCurveTo(320, y0 + 74, 646, y0 - 8); c.stroke();
+    for (let i = 0; i < 11; i++) {
+      const f = (i + 0.5) / 11, x = -6 + 652 * f;
+      const y = y0 + (y0 - 8 - y0) * f + 74 * 2 * f * (1 - f) * 0.92;
+      if (sRow === 0 && i === 6 && v.has(3)) continue;
+      let col = stringCols[(i + sRow * 2) % 5];
+      if (sRow === 1 && i === 2 && v.has(10)) col = "#ffffff";
+      const sway = Math.sin(t * 1.9 + i * 1.2 + sRow) * 2.4;
+      strokeLine(c, x, y, x + sway, y + 9, 1.8, "rgba(220,225,255,.6)");
+      lanternOrb(c, x + sway, y + 22, 12.5, col, true);
+    }
+  }
+  buntingRow(c, 396, 196, 636, 168, 34,
+    v.has(7) ? ["#ffffff", "#ffffff", "#3d7bd9"] : ["#e85447", "#f2b33d", "#2ea86a", "#e86aa8"], t);
+  /* square ground */
+  c.fillStyle = "#4a3a5e"; c.fillRect(0, 448, PW, 112);
+  c.strokeStyle = "rgba(255,220,170,.16)"; c.lineWidth = 2;
+  for (let i = 0; i < 6; i++) { c.beginPath(); c.ellipse(320, 452 + i * 20, 90 + i * 58, 13 + i * 3, 0, 0.15, Math.PI - 0.15); c.stroke(); }
+  /* food stall left */
+  for (const px of [36, 176]) rrect(c, px, 420, 9, 116, 3, "#5b3a22");
+  for (let i = 0; i < 5; i++) poly(c, [24 + i * 34, 428, 58 + i * 34, 428, 50 + i * 34, 394, 32 + i * 34, 394],
+    i % 2 ? "#fbf6ea" : "#c0392b");
+  rrect(c, 30, 492, 162, 42, 4, "#6b4423");
+  rrect(c, 52, 448, 118, 26, 6, v.has(6) ? "#2e6fd9" : "#f2b33d");
+  c.fillStyle = "#3a2410"; c.font = "bold 15px Georgia"; c.textAlign = "center";
+  c.fillText("★ NOODLES ★", 111, 466);
+  for (let i = 0; i < 7; i++) { ell(c, 48 + i * 21, 486, 9, 5, "#f7f3e8");
+    ell(c, 48 + i * 21, 483, 7, 3.6, ["#f2c94c", "#e88ca0", "#7ac74f"][i % 3]); }
+  person(c, 111, 494, 62, { shirt: "#f2e4c8", pants: "#5b4a36", skin: "#c98a5e", hair: "#2b2118", hat: "#ffffff" });
+  lanternOrb(c, 44, 452, 11, "#e85447", true); lanternOrb(c, 180, 452, 11, "#f2b33d", true);
+  /* carousel right */
+  const cxp = 486;
+  rrect(c, cxp - 6, 330, 12, 150, 4, "#8c6a34");
+  poly(c, [cxp - 104, 356, cxp + 104, 356, cxp, 282], "#7a2e4e");
+  for (let i = 0; i < 6; i++) poly(c, [cxp - 104 + i * 35, 356, cxp - 86 + i * 35, 356, cxp, 282],
+    i % 2 ? "#f2d06b" : "#a83a63");
+  circ(c, cxp, 278, 9, "#ffd977");
+  ell(c, cxp, 484, 108, 17, "#5e2a44"); ell(c, cxp, 478, 108, 15, "#7a3a5c");
+  const horse = (hx, hy, col, mane) => {
+    ell(c, hx, hy, 30, 14, col, -0.08);
+    poly(c, [hx + 20, hy - 8, hx + 40, hy - 30, hx + 50, hy - 24, hx + 34, hy + 2], col);
+    ell(c, hx + 48, hy - 25, 11, 6.4, col, 0.5);
+    poly(c, [hx + 34, hy - 34, hx + 40, hy - 44, hx + 44, hy - 32], col);
+    for (let i = 0; i < 4; i++) ell(c, hx + 34 - i * 5, hy - 30 + i * 7, 5, 9, mane, 0.5);
+    strokeLine(c, hx + 18, hy + 10, hx + 30, hy + 30, 6.4, col);
+    strokeLine(c, hx + 8, hy + 12, hx + 2, hy + 32, 6.4, col);
+    strokeLine(c, hx - 18, hy + 10, hx - 30, hy + 28, 6.4, col);
+    strokeLine(c, hx - 8, hy + 12, hx - 2, hy + 32, 6.4, col);
+    c.strokeStyle = mane; c.lineWidth = 6; c.lineCap = "round"; c.beginPath();
+    c.moveTo(hx - 29, hy - 6); c.quadraticCurveTo(hx - 44, hy + 8, hx - 38, hy + 28); c.stroke();
+    rrect(c, hx - 13, hy - 17, 27, 15, 5, "#c0392b");
+    circ(c, hx + 44, hy - 29, 2, "#17202a");
+    strokeLine(c, hx, hy - 44, hx, hy + 40, 3.6, "#d9a441");
+  };
+  horse(cxp - 6, 424 + Math.sin(t * 2.2) * 4, v.has(4) ? "#f2a7c3" : "#f7f3e8", "#6b4423");
+  horse(cxp - 76, 438 + Math.cos(t * 2.2) * 4, "#b98a52", "#3a2a1a");
+  horse(cxp + 66, 438 + Math.sin(t * 2.2 + 2) * 4, "#8a95a3", "#22262e");
+  /* popcorn cart */
+  rrect(c, 566, 486, 62, 44, 6, "#c0392b"); rrect(c, 574, 458, 46, 30, 5, "#f7ead2");
+  for (let i = 0; i < 8; i++) circ(c, 580 + (i % 4) * 11, 466 + ((i / 4) | 0) * 10, 5.4, "#fff6d8");
+  circ(c, 582, 538, 11, "#2b2118"); circ(c, 614, 538, 11, "#2b2118");
+  for (let i = 0; i < 5; i++) poly(c, [552 + i * 19, 456, 571 + i * 19, 456, 598, 420],
+    i % 2 ? "#fbf6ea" : (v.has(12) ? "#2e6fd9" : "#e85447"));
+  strokeLine(c, 598, 420, 598, 486, 4, "#6b4423");
+  /* musicians + crowd */
+  person(c, 300, 532, 88, { shirt: "#2e6f8e", pants: "#22262e", skin: "#8a5a3b", hair: "#120e0c",
+    hat: v.has(5) ? "#57d977" : "#5b2e7a", arm: -8, arm2: 22, bob: Math.sin(t * 3) * 1.8 });
+  ell(c, 330, 492, 17, 21, "#b45a32", 0.5); circ(c, 330, 492, 8, "#5b3a22");
+  strokeLine(c, 318, 470, 344, 512, 4.4, "#8c6a34");
+  person(c, 368, 536, 84, { shirt: "#c0392b", pants: "#2f3b4c", skin: "#e8b88a", hair: "#6b4423",
+    arm: 12, arm2: 12, bob: Math.cos(t * 3) * 1.8 });
+  ell(c, 368, 518, 24, 17, v.has(8) ? "#2e6fd9" : "#f2b33d");
+  ell(c, 368, 506, 24, 8, "#fbf6ea");
+  strokeLine(c, 348, 478, 360, 502, 3.4, "#d9c9a8"); strokeLine(c, 388, 478, 376, 502, 3.4, "#d9c9a8");
+  person(c, 238, 540, 80, { shirt: "#2ea86a", pants: "#374151", skin: "#c98a5e", hair: "#2b2118",
+    step: Math.sin(t * 3.6) * 5 });
+  person(c, 420, 538, 62, { shirt: "#f2d06b", pants: "#7a4d8e", skin: "#6e452a", hair: "#120e0c", arm: -26, arm2: 18 });
+  if (!v.has(9)) { strokeLine(c, 434, 486, 446, 448, 1.8, "#dbe6ff");
+    ell(c, 448, 428, 16, 20, "#e85447"); poly(c, [443, 447, 453, 447, 448, 454], "#c0392b");
+    ell(c, 442, 420, 5, 8, "rgba(255,255,255,.55)", -0.4); }
+  person(c, 150, 546, 76, { shirt: "#3d7bd9", pants: "#22262e", skin: "#e8b88a", hair: "#3a2a1a", hat: "#f2762e" });
+  person(c, 520, 548, 72, { shirt: "#e86aa8", pants: "#2f3b4c", skin: "#8a5a3b", hair: "#120e0c" });
+  /* one firework blooming over the rooftops, sparks drifting down */
+  const burstX = 548, burstY = 96, burstPulse = 1 + Math.sin(t * 2.6) * 0.07;
+  for (let spark = 0; spark < 16; spark++) {
+    const ang = spark * 0.3927, reach = (34 + (spark % 4) * 11) * burstPulse;
+    const sx = burstX + Math.cos(ang) * reach, sy = burstY + Math.sin(ang) * reach * 0.92;
+    strokeLine(c, burstX + Math.cos(ang) * 9, burstY + Math.sin(ang) * 8, sx, sy, 2.4,
+      ["#ffd977", "#f2a7c3", "#7de6f2", "#ffffff"][spark % 4]);
+    circ(c, sx, sy + 5, 2.2, "#ffe9b0");
+  }
+  circ(c, burstX, burstY, 4.6, "#ffffff");
+}
+
+/* ---------------- Scene catalogue ---------------- */
+const SCENES = [
+  { name: "Harbor Market Morning", draw: drawHarbor, props: 96, par: 180, stars: [900, 1250, 1500],
+    diffs: [[548,168,30,"lighthouse stripes"],[150,95,38,"morning sun"],[386,278,42,"boat sail"],
+      [118,128,30,"extra gull"],[130,420,52,"stall awning"],[468,494,40,"crate stack"],
+      [252,458,34,"fisher hat"],[356,206,28,"mast flag"],[92,352,28,"harbor buoy"],
+      [548,318,30,"keeper window"],[452,488,28,"stall lantern"],[586,520,32,"dock cat"]] },
+  { name: "Alpine Village Station", draw: drawAlpine, props: 88, par: 210, stars: [850, 1200, 1450],
+    diffs: [[170,196,34,"station clock"],[578,368,48,"carriage paint"],[254,329,34,"lit window"],
+      [70,330,52,"tall pine"],[520,486,40,"skier jacket"],[360,512,42,"platform dog"],
+      [592,436,42,"piste sign"],[250,420,30,"platform lamp"],[444,62,28,"summit flag"],
+      [302,514,34,"red suitcase"],[286,200,40,"chimney smoke"],[110,482,42,"snowman scarf"]] },
+  { name: "Botanical Greenhouse", draw: drawGreenhouse, props: 112, par: 200, stars: [880, 1220, 1480],
+    diffs: [[200,150,32,"orange butterfly"],[72,286,36,"orchid blooms"],[408,496,34,"golden koi"],
+      [528,462,40,"bench cat"],[440,520,40,"watering can"],[470,128,42,"hanging plant"],
+      [154,500,38,"potted flowers"],[320,72,52,"glass dome tint"],[250,440,42,"gardener apron"],
+      [390,500,32,"pond lily"],[579,384,34,"stone lantern"],[70,185,36,"leaf sign"]] },
+  { name: "Night Festival Square", draw: drawFestival, props: 124, par: 230, stars: [820, 1180, 1420],
+    diffs: [[90,80,38,"full moon"],[218,104,40,"top cabin"],[392,128,34,"string lantern"],
+      [480,420,52,"carousel horse"],[300,452,36,"musician hat"],[111,461,46,"noodle sign"],
+      [516,196,48,"bunting flags"],[368,514,38,"festival drum"],[448,428,36,"red balloon"],
+      [148,178,34,"string light"],[590,248,32,"tower window"],[598,440,46,"cart umbrella"]] },
+];
+const FOUND_ORDER = [0, 4, 7, 2, 10, 5, 8, 1, 11, 3, 6, 9];
+
+/* ---------------- Game state ---------------- */
+const params = new URLSearchParams(location.search);
+const stillMode = params.get("still") === "1";
+const state = {
+  scene: clampN((parseInt(params.get("scene") || "1", 10) || 1) - 1, 0, 3),
+  found: new Set(), doneScenes: new Set(), score: 0, streak: 0, bestStreak: 0,
+  clicks: 0, hits: 0, hints: 3, seconds: 0, paused: false, won: false,
+  lens: null, cursor: { x: 320, y: 280, side: 0 }, hintIdx: -1, hintUntil: 0,
+  wrongMarks: [], floats: [], pops: [], queue: [], busyUntil: 0, startedAt: performance.now(),
+};
+if (stillMode) {
+  const k = clampN(parseInt(params.get("found") || "5", 10) || 0, 0, 12);
+  for (let i = 0; i < k; i++) state.found.add(FOUND_ORDER[i]);
+  state.score = parseInt(params.get("score") || "640", 10) || 0;
+  state.streak = parseInt(params.get("streak") || "3", 10) || 0;
+  state.seconds = parseInt(params.get("time") || "107", 10) || 0;
+  state.hits = k; state.clicks = k + 1; state.hints = 2;
+  const lensParam = (params.get("lens") || "386,278").split(",").map(Number);
+  state.lens = { x: lensParam[0] || 386, y: lensParam[1] || 278, side: 0 };
+  state.cursor = { x: state.lens.x, y: state.lens.y, side: 0 };
+}
+const offA = document.createElement("canvas"); offA.width = PW; offA.height = PH;
+const offB = document.createElement("canvas"); offB.width = PW; offB.height = PH;
+let audioCtx = null, playerGestured = false;
+document.addEventListener("pointerdown", () => { playerGestured = true; }, { once: true });
+document.addEventListener("keydown", () => { playerGestured = true; }, { once: true });
+function tone(freq, dur, type, gain, when) {
+  if (!playerGestured) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = audioCtx.currentTime + (when || 0);
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = type || "sine"; osc.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(gain || 0.12, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    osc.connect(g); g.connect(audioCtx.destination); osc.start(t0); osc.stop(t0 + dur);
+  } catch (err) { /* sound is a garnish, never a gate */ }
+}
+function chimeGood() { tone(880, 0.22, "sine", 0.13); tone(1174, 0.26, "sine", 0.11, 0.07); tone(1568, 0.34, "triangle", 0.09, 0.14); }
+function buzzBad() { tone(196, 0.24, "square", 0.05); tone(147, 0.3, "square", 0.045, 0.05); }
+
+function fmtTime(sec) {
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+function refreshHud() {
+  const sc = SCENES[state.scene], remain = 12 - state.found.size;
+  $("hScene").textContent = (state.scene + 1) + " / 4";
+  $("hFound").textContent = state.found.size + " / 12";
+  $("hRemain").textContent = remain;
+  $("bigRemain").textContent = remain;
+  $("remainSub").textContent = remain === 0 ? "scene complete!" : "of 12 in this scene";
+  $("hScore").textContent = state.score;
+  $("hStreak").textContent = state.streak;
+  $("hTime").textContent = fmtTime(state.seconds);
+  $("hAcc").textContent = (state.clicks ? Math.round(100 * state.hits / state.clicks) : 100) + "%";
+  $("hHints").textContent = state.hints;
+  $("nameA").textContent = sc.name; $("nameB").textContent = sc.name;
+  $("btnHint").disabled = state.hints <= 0 || remain === 0;
+  $("btnPause").textContent = state.paused ? "Resume (P)" : "Pause (P)";
+  const grid = $("grid12"); grid.innerHTML = "";
+  let nextMarked = false;
+  for (let i = 0; i < 12; i++) {
+    const cell = document.createElement("div");
+    cell.className = "cell" + (state.found.has(i) ? " found" : (!nextMarked ? " next" : ""));
+    if (!state.found.has(i)) nextMarked = true;
+    cell.textContent = state.found.has(i) ? "✓ " + (i + 1) : String(i + 1);
+    cell.title = state.found.has(i) ? sc.diffs[i][3] : "not found yet";
+    grid.appendChild(cell);
+  }
+  const tabs = $("tabs"); tabs.innerHTML = "";
+  SCENES.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.className = "tab" + (i === state.scene ? " on" : "") + (state.doneScenes.has(i) ? " done" : "");
+    b.innerHTML = "<b>" + (i + 1) + (state.doneScenes.has(i) ? " ✓" : "") + "</b>" +
+      s.name.split(" ")[0] + " · 12";
+    b.onclick = () => loadScene(i);
+    tabs.appendChild(b);
+  });
+  $("goals").innerHTML = "<b>" + sc.name + "</b><br>" + sc.props + " painted props · 12 changes<br>" +
+    "Par time <b>" + fmtTime(sc.par) + "</b> · stars at <b>" + sc.stars[0] + " / " +
+    sc.stars[1] + " / " + sc.stars[2] + "</b> pts<br>Grand total: <b>48</b> differences · 4 scenes";
+  const totalFound = state.doneScenes.size * 12 + (state.doneScenes.has(state.scene) ? 0 : state.found.size);
+  $("footCounts").innerHTML = "Atlas progress <b>" + totalFound + " / 48</b> · scenes cleared <b>" +
+    state.doneScenes.size + " / 4</b> · best streak <b>" + state.bestStreak + "</b>";
+}
+function loadScene(idx) {
+  state.scene = clampN(idx, 0, 3);
+  state.found = new Set(); state.hints = 3; state.hintIdx = -1;
+  state.wrongMarks = []; state.floats = []; state.pops = []; state.won = false;
+  $("banner").className = ""; refreshHud();
+}
+function restartScene() { state.seconds = 0; state.streak = 0; loadScene(state.scene); }
+function markAt(x, y, side) {
+  if (state.paused || state.won) return "paused";
+  const sc = SCENES[state.scene];
+  let best = -1, bestDist = 1e9;
+  sc.diffs.forEach((d, i) => {
+    if (state.found.has(i)) return;
+    const dist = Math.hypot(x - d[0], y - d[1]);
+    if (dist < d[2] + 16 && dist < bestDist) { best = i; bestDist = dist; }
+  });
+  state.clicks++;
+  if (best >= 0) {
+    state.found.add(best); state.hits++; state.streak++;
+    state.bestStreak = Math.max(state.bestStreak, state.streak);
+    const gain = 100 + 25 * (state.streak - 1);
+    state.score += gain;
+    state.pops.push({ idx: best, at: performance.now() });
+    state.floats.push({ x: sc.diffs[best][0], y: sc.diffs[best][1] - 30, text: "+" + gain, at: performance.now(), col: "#57d977" });
+    chimeGood();
+    if (state.found.size === 12) {
+      state.won = true; state.doneScenes.add(state.scene);
+      const timeBonus = Math.max(0, SCENES[state.scene].par - Math.floor(state.seconds)) * 2;
+      state.score += timeBonus;
+      const banner = $("banner");
+      banner.textContent = state.doneScenes.size === 4
+        ? "🏆 Atlas complete — all 48 differences found! Final score " + state.score + " in " + fmtTime(state.seconds) + "."
+        : "✓ " + sc.name + " complete — 12 / 12 found, time bonus +" + timeBonus + ". Press Next scene →";
+      banner.className = "show";
+      tone(1046, 0.4, "triangle", 0.12, 0.1); tone(1318, 0.5, "triangle", 0.12, 0.24);
+    }
+    refreshHud(); return "hit:" + best;
+  }
+  state.streak = 0; state.score = Math.max(0, state.score - 40);
+  state.wrongMarks.push({ x, y, side, at: performance.now() });
+  state.floats.push({ x, y: y - 22, text: "−40", at: performance.now(), col: "#ff7d9c" });
+  const panel = side === 0 ? $("panelA") : $("panelB");
+  panel.classList.remove("shake"); void panel.offsetWidth; panel.classList.add("shake");
+  buzzBad(); refreshHud(); return "miss";
+}
+function queueMark(x, y, side) {
+  state.queue.push({ x, y, side });
+  const now = performance.now();
+  if (now < state.busyUntil) return;
+  const drain = () => {
+    const job = state.queue.shift();
+    if (!job) return;
+    markAt(job.x, job.y, job.side);
+    state.busyUntil = performance.now() + 130;
+    if (state.queue.length) setTimeout(drain, 130);
+  };
+  drain();
+}
+function useHint() {
+  if (state.hints <= 0 || state.found.size >= 12 || state.paused) return;
+  const left = SCENES[state.scene].diffs.map((d, i) => i).filter(i => !state.found.has(i));
+  state.hintIdx = left[(Math.random() * left.length) | 0];
+  state.hintUntil = performance.now() + 2600;
+  state.hints--; state.score = Math.max(0, state.score - 60);
+  tone(659, 0.3, "triangle", 0.1); refreshHud();
+}
+function drawMarkers(c, side, now) {
+  const sc = SCENES[state.scene];
+  state.found.forEach(i => {
+    const d = sc.diffs[i];
+    const pop = state.pops.find(p => p.idx === i);
+    const age = pop ? (now - pop.at) / 420 : 1;
+    const scale = age < 1 ? 0.55 + 0.45 * (1 - Math.pow(1 - age, 3)) + Math.sin(age * Math.PI) * 0.22 : 1;
+    const r = d[2] * scale + Math.sin(now / 380 + i) * 1.6;
+    c.strokeStyle = "#19e36b"; c.lineWidth = 5;
+    c.beginPath(); c.arc(d[0], d[1], r, 0, 6.2832); c.stroke();
+    c.strokeStyle = "#ffffff"; c.lineWidth = 2;
+    c.beginPath(); c.arc(d[0], d[1], r + 4.5, 0, 6.2832); c.stroke();
+    const bx = d[0] + r * 0.72, by = d[1] - r * 0.72;
+    circ(c, bx, by, 13, "#19e36b"); circ(c, bx, by, 13, "rgba(0,0,0,0)");
+    c.strokeStyle = "#ffffff"; c.lineWidth = 2.4; c.beginPath(); c.arc(bx, by, 12, 0, 6.2832); c.stroke();
+    c.strokeStyle = "#08351a"; c.lineWidth = 3.6; c.lineCap = "round"; c.beginPath();
+    c.moveTo(bx - 6, by); c.lineTo(bx - 1.6, by + 5); c.lineTo(bx + 6.4, by - 5.4); c.stroke();
+  });
+  if (state.hintIdx >= 0 && now < state.hintUntil && !state.found.has(state.hintIdx)) {
+    const d = sc.diffs[state.hintIdx], pulse = 1 + Math.sin(now / 160) * 0.16;
+    c.strokeStyle = "rgba(255,217,119,.95)"; c.lineWidth = 4; c.setLineDash([10, 8]);
+    c.beginPath(); c.arc(d[0], d[1], (d[2] + 22) * pulse, 0, 6.2832); c.stroke(); c.setLineDash([]);
+  }
+  state.wrongMarks = state.wrongMarks.filter(m => now - m.at < 750);
+  for (const m of state.wrongMarks) {
+    if (m.side !== side) continue;
+    const a = 1 - (now - m.at) / 750;
+    c.strokeStyle = "rgba(255,60,90," + a.toFixed(2) + ")"; c.lineWidth = 5; c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(m.x - 13, m.y - 13); c.lineTo(m.x + 13, m.y + 13);
+    c.moveTo(m.x + 13, m.y - 13); c.lineTo(m.x - 13, m.y + 13); c.stroke();
+  }
+  state.floats = state.floats.filter(f => now - f.at < 1100);
+  c.font = "bold 24px Georgia"; c.textAlign = "center";
+  for (const f of state.floats) {
+    const rise = (now - f.at) / 1100;
+    c.fillStyle = f.col; c.globalAlpha = 1 - rise * 0.75;
+    c.fillText(f.text, f.x, f.y - rise * 42); c.globalAlpha = 1;
+  }
+}
+function drawLens(c, side, otherOff) {
+  const lens = state.lens;
+  if (!lens) return;
+  if (lens.side === side) {
+    const R = 86, zoom = 1.9, srcR = R / zoom;
+    c.save(); c.beginPath(); c.arc(lens.x, lens.y, R, 0, 6.2832); c.clip();
+    c.drawImage(otherOff, lens.x - srcR, lens.y - srcR, srcR * 2, srcR * 2,
+      lens.x - R, lens.y - R, R * 2, R * 2);
+    c.restore();
+    c.strokeStyle = "#37c8d9"; c.lineWidth = 5;
+    c.beginPath(); c.arc(lens.x, lens.y, R, 0, 6.2832); c.stroke();
+    c.strokeStyle = "#ffffff"; c.lineWidth = 2;
+    c.beginPath(); c.arc(lens.x, lens.y, R + 4.5, 0, 6.2832); c.stroke();
+    strokeLine(c, lens.x + R * 0.7, lens.y + R * 0.7, lens.x + R * 1.18, lens.y + R * 1.18, 13, "#1d6f8e");
+    circ(c, lens.x, lens.y, 4, "#37c8d9");
+    c.fillStyle = "#0d2b33"; rrect(c, lens.x - 52, lens.y - R - 30, 104, 22, 10, "rgba(55,200,217,.92)");
+    c.fillStyle = "#ffffff"; c.font = "bold 13px Georgia"; c.textAlign = "center";
+    c.fillText("◎ TWIN ×1.9", lens.x, lens.y - R - 15);
+  } else {
+    c.strokeStyle = "rgba(55,200,217,.95)"; c.lineWidth = 4; c.setLineDash([12, 8]);
+    c.beginPath(); c.arc(lens.x, lens.y, 46, 0, 6.2832); c.stroke(); c.setLineDash([]);
+    circ(c, lens.x, lens.y, 4, "#37c8d9");
+  }
+}
+function renderFrame(now) {
+  const t = stillMode ? 2.4 : now / 1000;
+  const sc = SCENES[state.scene];
+  const variant = new Set(sc.diffs.map((d, i) => i));
+  sc.draw(offA.getContext("2d"), new Set(), t);
+  sc.draw(offB.getContext("2d"), variant, t);
+  const ctxA = $("cvA").getContext("2d"), ctxB = $("cvB").getContext("2d");
+  ctxA.drawImage(offA, 0, 0); ctxB.drawImage(offB, 0, 0);
+  if (state.paused) {
+    for (const ctx of [ctxA, ctxB]) {
+      ctx.fillStyle = "rgba(10,16,34,.66)"; ctx.fillRect(0, 0, PW, PH);
+      ctx.fillStyle = "#ffd977"; ctx.font = "bold 44px Georgia"; ctx.textAlign = "center";
+      ctx.fillText("⏸ Paused", PW / 2, PH / 2);
+      ctx.font = "19px Georgia"; ctx.fillStyle = "#dbe6ff";
+      ctx.fillText("Press P or Resume to keep spotting", PW / 2, PH / 2 + 38);
+    }
+  } else {
+    drawMarkers(ctxA, 0, now); drawMarkers(ctxB, 1, now);
+    drawLens(ctxA, 0, offB); drawLens(ctxB, 1, offA);
+    if (!state.lens || state.cursor.side !== undefined) {
+      const ctx = state.cursor.side === 0 ? ctxA : ctxB;
+      if (!stillMode) {
+        ctx.strokeStyle = "rgba(255,217,119,.85)"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(state.cursor.x, state.cursor.y, 17, 0, 6.2832); ctx.stroke();
+        strokeLine(ctx, state.cursor.x - 24, state.cursor.y, state.cursor.x - 9, state.cursor.y, 2.4, "rgba(255,217,119,.85)");
+        strokeLine(ctx, state.cursor.x + 9, state.cursor.y, state.cursor.x + 24, state.cursor.y, 2.4, "rgba(255,217,119,.85)");
+      }
+    }
+  }
+  if (!stillMode && !state.paused && !state.won) {
+    const elapsed = (now - state.startedAt) / 1000;
+    if (Math.floor(elapsed) !== Math.floor(state.seconds)) {
+      state.seconds = elapsed; $("hTime").textContent = fmtTime(state.seconds);
+    }
+  }
+  if (!stillMode) requestAnimationFrame(renderFrame);
+}
+function canvasPos(evt, canvas) {
+  const rect = canvas.getBoundingClientRect();
+  return { x: (evt.clientX - rect.left) * PW / rect.width,
+           y: (evt.clientY - rect.top) * PH / rect.height };
+}
+[["cvA", 0], ["cvB", 1]].forEach(([id, side]) => {
+  const canvas = $(id);
+  canvas.addEventListener("pointermove", evt => {
+    const p = canvasPos(evt, canvas);
+    state.lens = { x: clampN(p.x, 0, PW), y: clampN(p.y, 0, PH), side };
+    state.cursor = { x: p.x, y: p.y, side };
+  });
+  canvas.addEventListener("pointerleave", () => { if (!stillMode) state.lens = null; });
+  canvas.addEventListener("click", evt => {
+    const p = canvasPos(evt, canvas);
+    queueMark(p.x, p.y, side);
+  });
+});
+$("btnHint").onclick = useHint;
+$("btnPause").onclick = () => { state.paused = !state.paused; refreshHud(); };
+$("btnRestart").onclick = restartScene;
+$("btnNext").onclick = () => loadScene((state.scene + 1) % 4);
+document.addEventListener("keydown", evt => {
+  const key = evt.key.toLowerCase();
+  const step = evt.shiftKey ? 42 : 17;
+  if (key === "arrowleft") state.cursor.x = clampN(state.cursor.x - step, 8, PW - 8);
+  else if (key === "arrowright") state.cursor.x = clampN(state.cursor.x + step, 8, PW - 8);
+  else if (key === "arrowup") state.cursor.y = clampN(state.cursor.y - step, 8, PH - 8);
+  else if (key === "arrowdown") state.cursor.y = clampN(state.cursor.y + step, 8, PH - 8);
+  else if (key === "tab") { evt.preventDefault(); state.cursor.side = 1 - state.cursor.side; }
+  else if (key === "enter" || key === " ") { evt.preventDefault(); queueMark(state.cursor.x, state.cursor.y, state.cursor.side); }
+  else if (key === "h") useHint();
+  else if (key === "p") { state.paused = !state.paused; refreshHud(); }
+  else if (key === "r") restartScene();
+  else if (["1", "2", "3", "4"].includes(key)) loadScene(Number(key) - 1);
+  else return;
+  state.lens = { x: state.cursor.x, y: state.cursor.y, side: state.cursor.side };
+});
+refreshHud();
+if (stillMode) { renderFrame(2400); }
+else requestAnimationFrame(renderFrame);
+/* Headless self-test hook: ?selftest=1 plays real marks through markAt. */
+if (params.get("selftest") === "1") {
+  const log = [];
+  loadScene(0);
+  const d0 = SCENES[0].diffs[0];
+  log.push("hit=" + markAt(d0[0], d0[1], 0));
+  log.push("miss=" + markAt(320, 60, 1));
+  const before = state.hints; useHint();
+  log.push("hint=" + before + "->" + state.hints);
+  loadScene(2); log.push("scene=" + (state.scene + 1));
+  const d9 = SCENES[2].diffs[9];
+  log.push("hit2=" + markAt(d9[0], d9[1], 1));
+  log.push("found=" + state.found.size + " score=" + state.score + " remain=" + $("bigRemain").textContent);
+  document.title = "SELFTEST " + log.join(" ");
+  const pre = document.createElement("pre"); pre.id = "selftest-log";
+  pre.textContent = log.join("\n"); document.body.appendChild(pre);
+}
+window.__twinLens = { state, markAt, loadScene, useHint, SCENES };
+</script>
+</body>
+</html>
